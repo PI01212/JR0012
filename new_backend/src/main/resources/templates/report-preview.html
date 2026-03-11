@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>心理健康评估报告</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            line-height: 1.7;
+            color: #333;
+            background: #f8fafc;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .report-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .header h1 {
+            color: #2c6fbb;
+            margin: 0 0 10px;
+        }
+        .meta {
+            color: #777;
+            font-size: 14px;
+        }
+        .content h3 {
+            color: #2e7d32;
+            margin: 24px 0 12px;
+            padding-left: 8px;
+            border-left: 4px solid #4caf50;
+        }
+        .content p, .content ul, .content ol {
+            margin: 12px 0;
+        }
+        .footer-note {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px dashed #ddd;
+            color: #888;
+            font-size: 13px;
+            text-align: center;
+        }
+        @media print {
+            body { background: white; padding: 0; }
+            .report-container { box-shadow: none; border: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="report-container">
+    <div class="header">
+        <h1>心理健康评估报告</h1>
+        <div class="meta">
+            <div>受测人：<span th:text="${name}"></span></div>
+            <div>生成时间：<span th:text="${#temporals.format(generatedTime, 'yyyy年MM月dd日 HH:mm')}"></span></div>
+        </div>
+    </div>
+
+    <div class="content" th:utext="${reportContent}"></div>
+
+    <div class="footer-note">
+        ⚠️ 本报告由 AI 生成，仅供参考，不能替代专业心理诊断或治疗。<br>
+        如有严重情绪困扰，请立即联系学校心理中心或拨打心理援助热线（如北京：010-82951332）。
+    </div>
+</div>
+
+<script>
+    // 自动聚焦以便打印
+    window.addEventListener('load', () => {
+        if (window.location.search.includes('print=true')) {
+            window.print();
+        }
+    });
+</script>
+</body>
+</html>

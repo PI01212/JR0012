@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.system.mapper.SystemMessageMapper">
+
+    <!-- 结果映射 (如果实体类字段与数据库列名不一致，需要在此配置) -->
+    <!-- 假设你的实体类字段名与数据库列名完全一致 (驼峰转下划线已开启)，则此处可省略 -->
+    <resultMap id="BaseResultMap" type="com.system.entity.SystemMessage">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="type" property="type"/>
+        <result column="target_user_id" property="targetUserId"/>
+        <result column="sender_id" property="senderId"/>
+        <result column="is_top" property="isTop"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!--
+      批量标记消息为已读
+      逻辑：找出所有对当前用户可见但未读的消息，插入到阅读记录表中
+      使用 INSERT IGNORE 避免主键冲突 (message_id, user_id)
+    -->
+    <update id="batchMarkAsRead">
+        INSERT IGNORE INTO message_read_record (message_id, user_id, read_time)
+        SELECT
+            sm.id,
+            #{userId},
+            NOW()
+        FROM system_message sm
+                 LEFT JOIN message_read_record mrr
+                           ON sm.id = mrr.message_id
+                               AND mrr.user_id = #{userId}
+        WHERE
+            (
+                        sm.type = 1
+                    OR
+                        (sm.type = 2 AND sm.target_user_id = #{userId})
+                )
+          AND mrr.id IS NULL
+    </update>
+
+    <!-- 其他通用 SQL 片段可在此定义 -->
+    <sql id="Base_Column_List">
+        id, title, content, type, target_user_id, sender_id, is_top, status, create_time, update_time
+    </sql>
+
+</mapper>
